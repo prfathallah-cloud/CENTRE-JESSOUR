@@ -196,7 +196,6 @@ function vTT(){
  <p class="np" style="color:var(--mut);font-size:13px">اكتب القسم والقاعة في كل حصة. تُحدَّد الحصص المتعارضة (نفس القسم أو القاعة عند أستاذين) باللون الأحمر.</p></div>`}
 
 function vHome(){
- if(!S.teachers.length)return noT();
  const vals=f=>f==="t"?S.teachers.map(t=>t.id):f==="c"?classNames():roomNames();
  if(HM.m!=="all"&&!vals(HM.m).includes(HM.v))HM.v=vals(HM.m)[0]||"";
  const ent=k=>S.teachers.map(t=>({t,c:cell(t.id,k)})).filter(x=>used(x.c)&&(HM.m==="all"||(HM.m==="t"?x.t.id===HM.v:x.c[HM.m]===HM.v)));
@@ -213,33 +212,40 @@ function vHome(){
  <div class="wrap fit"><table class="tt hm">${g}</table></div></div>`}
 
 function openSlot(k,tid){
- if(!S.teachers.length)return;
  const q=k.split("-").map(Number),j=q[0],i=q[1],cur=tid?cell(tid,k):null;
- let t0=tid||(HM.m==="t"?HM.v:S.teachers[0].id);if(!S.teachers.some(x=>x.id===t0))t0=S.teachers[0].id;
+ let t0=tid||(HM.m==="t"?HM.v:(S.teachers[0]||{id:"__new"}).id);if(t0!=="__new"&&!S.teachers.some(x=>x.id===t0))t0=S.teachers.length?S.teachers[0].id:"__new";
  const tsub=id=>(S.teachers.find(x=>x.id===id)||{}).subject||"";
  const c0=cur?cur.c:(!tid&&HM.m==="c"?HM.v:""),r0=cur?cur.r:(!tid&&HM.m==="r"?HM.v:""),s0=cur&&cur.s?cur.s:tsub(t0);
  const m=document.createElement("div");m.className="md np";m.setAttribute("role","dialog");m.setAttribute("aria-modal","true");
  m.innerHTML=`<div class="mb" style="max-width:460px"><h2>${tid?"تعديل الحصة":"إضافة حصة"} — ${DAYS[j]} ${HOURS[i]}</h2>
  <div class="row col">
- <label>الأستاذ<select id="sT">${opts(t0)}</select></label>
- <label>القسم<input id="sC" value="${esc(c0)}" list="mdc" autocomplete="off"></label>
+ <label>الأستاذ<select id="sT">${opts(t0)}<option value="__new"${t0==="__new"?" selected":""}>➕ أستاذ جديد…</option></select></label>
+ <label id="lN" style="display:none">اسم الأستاذ الجديد<input id="sN" autocomplete="off"></label>
+ <label>القسم<input id="sC" value="${esc(c0)}" list="mdc" autocomplete="off" placeholder="اختر قسماً أو اكتب قسماً جديداً"></label>
+ <label id="lK" style="display:none">عدد تلاميذ القسم الجديد<input type="number" id="sK" min="0" value="0"></label>
  <label>المادة<input id="sS" value="${esc(s0)}" autocomplete="off"></label>
- <label>القاعة<input id="sR" value="${esc(r0)}" list="mdr" autocomplete="off"></label></div>
+ <label>القاعة<input id="sR" value="${esc(r0)}" list="mdr" autocomplete="off" placeholder="اختر قاعة أو اكتب قاعة جديدة"></label></div>
  <datalist id="mdc">${classNames().map(v=>`<option value="${esc(v)}">`).join("")}</datalist><datalist id="mdr">${roomNames().map(v=>`<option value="${esc(v)}">`).join("")}</datalist>
  <div class="row" style="margin:12px 0 0"><button class="btn" id="sOk">حفظ</button><button class="btn alt" data-x="1">إلغاء</button>${tid?'<button class="del" id="sDel">حذف الحصة</button>':""}</div></div>`;
  const g=id=>m.querySelector("#"+id),close=()=>{m.remove();document.removeEventListener("keydown",kd)};
  const kd=e=>{if(e.key==="Escape")close()};document.addEventListener("keydown",kd);
  m.onclick=e=>{if(e.target===m||e.target.closest("[data-x]"))close()};
+ const showN=()=>{g("lN").style.display=g("sT").value==="__new"?"flex":"none"},showK=()=>{const v=g("sC").value.trim();g("lK").style.display=v&&!clsOf(v)?"flex":"none"};
  let touched=!!(cur&&cur.s);g("sS").oninput=()=>{touched=true};
- g("sT").onchange=()=>{if(!touched)g("sS").value=tsub(g("sT").value)};
- g("sOk").onclick=()=>{const nt=g("sT").value,c=g("sC").value.trim(),r=g("sR").value.trim(),sb=g("sS").value.trim();
+ g("sT").onchange=()=>{showN();if(!touched)g("sS").value=tsub(g("sT").value);if(g("sT").value==="__new")g("sN").focus()};
+ g("sC").oninput=showK;showN();showK();
+ g("sOk").onclick=()=>{const sel=g("sT").value,c=g("sC").value.trim(),r=g("sR").value.trim(),sb=g("sS").value.trim();let nt=sel,nn=null;
   if(!c&&!r){toast("أدخل القسم أو القاعة");return}
-  if(nt!==tid&&used(cell(nt,k))){toast("هذا الأستاذ لديه حصة في هذا الوقت");return}
+  if(sel==="__new"){const nm=g("sN").value.trim();if(!nm){toast("أدخل اسم الأستاذ الجديد");g("sN").focus();return}
+   const ex=S.teachers.find(x=>x.name===nm);if(ex){nt=ex.id;if(used(cell(nt,k))){toast("هذا الأستاذ لديه حصة في هذا الوقت");return}}else nn=nm}
+  else if(sel!==tid&&used(cell(sel,k))){toast("هذا الأستاذ لديه حصة في هذا الوقت");return}
+  if(nn){nt=uid();S.teachers.push({id:nt,name:nn,subject:sb})}
+  if(c&&!clsOf(c))S.classes.push({id:uid(),name:c,n:Math.max(0,+g("sK").value||0)});
   if(tid&&nt!==tid&&S.slots[tid])delete S.slots[tid][k];
   (S.slots[nt]||(S.slots[nt]={}))[k]={c,r,s:sb===tsub(nt)?"":sb};
   save();close();render();toast("تم الحفظ")};
  if(tid)g("sDel").onclick=()=>{if(S.slots[tid])delete S.slots[tid][k];save();close();render();toast("تم حذف الحصة")};
- document.body.appendChild(m);g("sC").focus()}
+ document.body.appendChild(m);(t0==="__new"&&!tid?g("sN"):g("sC")).focus()}
 
 function vTeachers(){
  const rows=S.teachers.map(t=>`<tr><td><input data-te="${t.id}" data-tf="name" value="${esc(t.name)}" aria-label="الاسم"></td><td><input data-te="${t.id}" data-tf="subject" value="${esc(t.subject)}" aria-label="المادة"></td><td>${weekly(t.id)}</td><td><button class="del" data-del="t" data-id="${t.id}">حذف</button></td></tr>`).join("");
