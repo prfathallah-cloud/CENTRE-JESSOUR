@@ -121,6 +121,20 @@ button.ad{background:none;border:0;border-top:1px dashed #e9a8a3;margin-top:3px;
 .oc .en+.en{margin-top:0}
 @media print{.ad{display:none!important}}
 .row.col{flex-direction:column;align-items:stretch;flex-wrap:nowrap}.row.col label{flex:none!important}
+.rot{display:none;background:var(--acs);color:var(--ac);border-radius:8px;padding:6px 10px;font-size:12px;margin:0 0 8px}
+@media screen{
+.wrap.fit{overflow-x:visible}
+table.tt{table-layout:fixed;width:100%;font-size:clamp(7px,1.12vw,15px)}
+table.tt th,table.tt td{padding:clamp(1px,.28vw,6px);white-space:normal;overflow-wrap:anywhere;word-break:break-word}
+table.tt th{font-size:inherit}
+table.tt td:first-child,table.tt th:first-child{position:static;width:7.5%;min-width:0;font-size:inherit}
+.tt .oc,.tt .em{min-width:0;width:100%;font-size:inherit;padding:clamp(2px,.4vw,6px) clamp(1px,.25vw,5px);border-radius:clamp(4px,.6vw,8px)}
+.tt .oc small{font-size:.86em}.tt button.ad{font-size:1.25em}
+.tt input{min-width:0;width:100%;font-size:inherit;padding:clamp(1px,.25vw,4px);min-height:0}
+.tt td input:not([type=checkbox]){min-width:0}
+@media (min-width:1000px){main{max-width:none;justify-self:stretch}}
+@media (max-width:699px) and (orientation:portrait){.rot{display:block}main{padding:8px}.card{padding:8px}}
+}
 </style>
 </head>
 <body>
@@ -178,7 +192,7 @@ function vTT(){
  else head=esc(TT.v||"—");
  return `<div class="card"><div class="row np"><label>العرض حسب<select id="tm"><option value="t"${TT.m==="t"?" selected":""}>الأستاذ</option><option value="c"${TT.m==="c"?" selected":""}>القسم</option><option value="r"${TT.m==="r"?" selected":""}>القاعة</option></select></label><label>الاختيار<select id="tv">${list}</select></label><button class="btn alt" id="pr">طباعة / PDF</button>${DL?'<button class="btn" id="xl">تصدير Excel</button>':""}</div>
  ${cf.list.slice(0,6).map(c=>`<div class="warn np">تعارض ${c.f==="c"?"القسم":"القاعة"} «${esc(c.v)}» — ${DAYS[c.d]} ${HOURS[c.h]}: ${c.ts.map(tn).map(esc).join(" و ")}</div>`).join("")}
- <div class="ph" style="text-align:center"><img src="${LOGO}" alt="" style="height:90px"><h2>${esc(title())} — استعمال الزمن</h2></div><h2>${head}</h2><div class="wrap"><table class="tt">${g}</table></div>${dl("dc",classNames())}${dl("dr",roomNames())}
+ <div class="ph" style="text-align:center"><img src="${LOGO}" alt="" style="height:90px"><h2>${esc(title())} — استعمال الزمن</h2></div><h2>${head}</h2><div class="wrap fit"><table class="tt">${g}</table></div>${dl("dc",classNames())}${dl("dr",roomNames())}
  <p class="np" style="color:var(--mut);font-size:13px">اكتب القسم والقاعة في كل حصة. تُحدَّد الحصص المتعارضة (نفس القسم أو القاعة عند أستاذين) باللون الأحمر.</p></div>`}
 
 function vHome(){
@@ -195,8 +209,8 @@ function vHome(){
  return `<div class="stats"><div class="stat big"><b>${occ}</b><span>حصة مشغولة</span></div><div class="stat gn"><b>${emp}</b><span>حصة فارغة</span></div></div>
  <div class="card"><div class="row np"><label>العرض<select id="hm"><option value="all"${HM.m==="all"?" selected":""}>الكل</option><option value="t"${HM.m==="t"?" selected":""}>حسب الأستاذ</option><option value="c"${HM.m==="c"?" selected":""}>حسب القسم</option><option value="r"${HM.m==="r"?" selected":""}>حسب القاعة</option></select></label>${sel}<button class="btn alt" id="pr">طباعة / PDF</button></div>
  <div class="ph" style="text-align:center"><img src="${LOGO}" alt="" style="height:90px"><h2>${esc(title())} — استعمال الزمن العام</h2></div>
- ${confl().list.slice(0,6).map(c=>`<div class="warn np">تعارض ${c.f==="c"?"القسم":"القاعة"} «${esc(c.v)}» — ${DAYS[c.d]} ${HOURS[c.h]}: ${c.ts.map(tn).map(esc).join(" و ")}</div>`).join("")}<h2>${esc(sub)}</h2><p class="np" style="color:var(--mut);font-size:13px;margin:0 0 6px">اضغط على خانة خضراء لإضافة حصة، وعلى حصة حمراء لتعديلها أو حذفها.</p><p style="margin:0 0 10px"><span class="tag lr">مشغولة</span> <span class="tag lg2">فارغة</span></p>
- <div class="wrap"><table class="tt hm">${g}</table></div></div>`}
+ ${confl().list.slice(0,6).map(c=>`<div class="warn np">تعارض ${c.f==="c"?"القسم":"القاعة"} «${esc(c.v)}» — ${DAYS[c.d]} ${HOURS[c.h]}: ${c.ts.map(tn).map(esc).join(" و ")}</div>`).join("")}<h2>${esc(sub)}</h2><p class="np rot">للحصول على عرض أوضح، دوّر الهاتف أفقياً.</p><p class="np" style="color:var(--mut);font-size:13px;margin:0 0 6px">اضغط على خانة خضراء لإضافة حصة، وعلى حصة حمراء لتعديلها أو حذفها.</p><p style="margin:0 0 10px"><span class="tag lr">مشغولة</span> <span class="tag lg2">فارغة</span></p>
+ <div class="wrap fit"><table class="tt hm">${g}</table></div></div>`}
 
 function openSlot(k,tid){
  if(!S.teachers.length)return;
