@@ -158,6 +158,14 @@ table.tt button.ad{font-size:18px;padding:3px 0}
 table.tt .em{min-height:44px}
 .rot{display:none!important}
 }
+
+:root{--nm-bg:#0b3340;--nm-fg:#fff;--nm-ln:#0e7c7b}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--nm-bg:#4cc3c0;--nm-fg:#0f1a21;--nm-ln:#7fe0dd}}
+:root[data-theme="dark"]{--nm-bg:#4cc3c0;--nm-fg:#0f1a21;--nm-ln:#7fe0dd}
+.tc input[data-tf="name"]{background:var(--nm-bg);color:var(--nm-fg);border-color:var(--nm-bg);font-weight:800;font-size:16px;padding:9px 12px;border-radius:9px}
+.tc input[data-tf="name"]:focus{border-color:var(--nm-ln);box-shadow:0 0 0 3px var(--acs)}
+.tc input[data-tf="subject"]{background:var(--acs);border-color:var(--ac);color:var(--ac);font-weight:600}
+.tc{border-right:5px solid var(--nm-bg)}
 </style>
 </head>
 <body>
