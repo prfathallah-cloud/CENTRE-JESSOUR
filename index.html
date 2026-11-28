@@ -110,10 +110,17 @@ header #lo{display:none}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .oc{background:#4a1d1a;color:#ffb4ab;border-color:#7a3430}:root:not([data-theme="light"]) .em{background:#173a1c;color:#9be3a3;border-color:#2d6a35}:root:not([data-theme="light"]) .tag.lr{background:#4a1d1a;color:#ffb4ab}:root:not([data-theme="light"]) .tag.lg2{background:#173a1c;color:#9be3a3}:root:not([data-theme="light"]) .stat.gn b{color:#9be3a3}}
 :root[data-theme="dark"] .oc{background:#4a1d1a;color:#ffb4ab;border-color:#7a3430}:root[data-theme="dark"] .em{background:#173a1c;color:#9be3a3;border-color:#2d6a35}
 @media print{.oc,.em{-webkit-print-color-adjust:exact;print-color-adjust:exact;min-width:0;font-size:11px;padding:2px 4px}.stats{display:none}}
-.tt{direction:ltr}.tt th{text-align:center}.tt input,.tt .ro,.tt .oc,.tt .em{direction:rtl}
-.tt td:first-child,.tt th:first-child{right:auto;left:0;text-align:center;font-weight:600;color:var(--ink);font-size:13px;width:78px;min-width:78px}
+.tt{direction:rtl}.tt th{text-align:center}.tt input,.tt .ro,.tt .oc,.tt .em{direction:rtl}
+.tt td:first-child,.tt th:first-child{right:0;left:auto;text-align:center;font-weight:600;color:var(--ink);font-size:13px;width:78px;min-width:78px}
 .tt th{font-size:12px}
 @media print{.tt td:first-child,.tt th:first-child{width:auto;min-width:0;font-size:11px}.tt th{font-size:10px}.tt td{padding:2px}.tt input{min-width:0;width:100%;font-size:10px}.tt .ro{min-width:0;font-size:10px}.oc,.em{font-size:10px}.oc small{font-size:9px}}
+button.en,button.em,button.ad{font:inherit;color:inherit;cursor:pointer;display:block;width:100%;text-align:center}
+button.en{background:none;border:0;padding:2px 0;line-height:1.35;border-radius:6px}button.en:hover{background:rgba(0,0,0,.07)}
+button.em{transition:filter .15s}button.em:hover{filter:brightness(.94)}
+button.ad{background:none;border:0;border-top:1px dashed #e9a8a3;margin-top:3px;padding:1px 0;font-weight:800;font-size:15px;opacity:.65}button.ad:hover{opacity:1}
+.oc .en+.en{margin-top:0}
+@media print{.ad{display:none!important}}
+.row.col{flex-direction:column;align-items:stretch;flex-wrap:nowrap}.row.col label{flex:none!important}
 </style>
 </head>
 <body>
@@ -180,16 +187,45 @@ function vHome(){
  if(HM.m!=="all"&&!vals(HM.m).includes(HM.v))HM.v=vals(HM.m)[0]||"";
  const ent=k=>S.teachers.map(t=>({t,c:cell(t.id,k)})).filter(x=>used(x.c)&&(HM.m==="all"||(HM.m==="t"?x.t.id===HM.v:x.c[HM.m]===HM.v)));
  let occ=0,emp=0,g='<tr><th></th>'+HOURS.map(h=>`<th>${h}</th>`).join("")+"</tr>";
- DAYS.forEach((d,j)=>{g+=`<tr><td>${d}</td>`+HOURS.map((hr,i)=>{const e=ent(j+"-"+i);
-  if(e.length){occ++;return `<td><div class="oc">${e.map(x=>`<div class="en"><b>${esc(x.c.c||"—")}</b>${x.t.subject?`<small>${esc(x.t.subject)}</small>`:""}<small>${esc(x.t.name)}</small>${x.c.r?`<small>قاعة ${esc(x.c.r)}</small>`:""}</div>`).join("")}</div></td>`}
-  emp++;return `<td><div class="em">فارغ</div></td>`}).join("")+"</tr>"});
+ DAYS.forEach((d,j)=>{g+=`<tr><td>${d}</td>`+HOURS.map((hr,i)=>{const k=j+"-"+i,e=ent(k);
+  if(e.length){occ++;return `<td><div class="oc">${e.map(x=>`<button class="en" data-slot="${k}" data-tt="${x.t.id}" title="تعديل الحصة"><b>${esc(x.c.c||"—")}</b>${(x.c.s||x.t.subject)?`<small>${esc(x.c.s||x.t.subject)}</small>`:""}<small>${esc(x.t.name)}</small>${x.c.r?`<small>قاعة ${esc(x.c.r)}</small>`:""}</button>`).join("")}${HM.m==="t"?"":`<button class="ad np" data-slot="${k}" title="إضافة حصة">+</button>`}</div></td>`}
+  emp++;return `<td><button class="em" data-slot="${k}" title="إضافة حصة">فارغ</button></td>`}).join("")+"</tr>"});
  const sel=HM.m==="all"?"":`<label>الاختيار<select id="hv">${HM.m==="t"?opts(HM.v):vals(HM.m).map(v=>`<option${v===HM.v?" selected":""}>${esc(v)}</option>`).join("")}</select></label>`;
  const sub=HM.m==="all"?"كل الأساتذة والأقسام":HM.m==="t"?tn(HM.v):HM.m==="c"?"القسم "+HM.v:"القاعة "+HM.v;
  return `<div class="stats"><div class="stat big"><b>${occ}</b><span>حصة مشغولة</span></div><div class="stat gn"><b>${emp}</b><span>حصة فارغة</span></div></div>
  <div class="card"><div class="row np"><label>العرض<select id="hm"><option value="all"${HM.m==="all"?" selected":""}>الكل</option><option value="t"${HM.m==="t"?" selected":""}>حسب الأستاذ</option><option value="c"${HM.m==="c"?" selected":""}>حسب القسم</option><option value="r"${HM.m==="r"?" selected":""}>حسب القاعة</option></select></label>${sel}<button class="btn alt" id="pr">طباعة / PDF</button></div>
  <div class="ph" style="text-align:center"><img src="${LOGO}" alt="" style="height:90px"><h2>${esc(title())} — استعمال الزمن العام</h2></div>
- <h2>${esc(sub)}</h2><p style="margin:0 0 10px"><span class="tag lr">مشغولة</span> <span class="tag lg2">فارغة</span></p>
+ ${confl().list.slice(0,6).map(c=>`<div class="warn np">تعارض ${c.f==="c"?"القسم":"القاعة"} «${esc(c.v)}» — ${DAYS[c.d]} ${HOURS[c.h]}: ${c.ts.map(tn).map(esc).join(" و ")}</div>`).join("")}<h2>${esc(sub)}</h2><p class="np" style="color:var(--mut);font-size:13px;margin:0 0 6px">اضغط على خانة خضراء لإضافة حصة، وعلى حصة حمراء لتعديلها أو حذفها.</p><p style="margin:0 0 10px"><span class="tag lr">مشغولة</span> <span class="tag lg2">فارغة</span></p>
  <div class="wrap"><table class="tt hm">${g}</table></div></div>`}
+
+function openSlot(k,tid){
+ if(!S.teachers.length)return;
+ const q=k.split("-").map(Number),j=q[0],i=q[1],cur=tid?cell(tid,k):null;
+ let t0=tid||(HM.m==="t"?HM.v:S.teachers[0].id);if(!S.teachers.some(x=>x.id===t0))t0=S.teachers[0].id;
+ const tsub=id=>(S.teachers.find(x=>x.id===id)||{}).subject||"";
+ const c0=cur?cur.c:(!tid&&HM.m==="c"?HM.v:""),r0=cur?cur.r:(!tid&&HM.m==="r"?HM.v:""),s0=cur&&cur.s?cur.s:tsub(t0);
+ const m=document.createElement("div");m.className="md np";m.setAttribute("role","dialog");m.setAttribute("aria-modal","true");
+ m.innerHTML=`<div class="mb" style="max-width:460px"><h2>${tid?"تعديل الحصة":"إضافة حصة"} — ${DAYS[j]} ${HOURS[i]}</h2>
+ <div class="row col">
+ <label>الأستاذ<select id="sT">${opts(t0)}</select></label>
+ <label>القسم<input id="sC" value="${esc(c0)}" list="mdc" autocomplete="off"></label>
+ <label>المادة<input id="sS" value="${esc(s0)}" autocomplete="off"></label>
+ <label>القاعة<input id="sR" value="${esc(r0)}" list="mdr" autocomplete="off"></label></div>
+ <datalist id="mdc">${classNames().map(v=>`<option value="${esc(v)}">`).join("")}</datalist><datalist id="mdr">${roomNames().map(v=>`<option value="${esc(v)}">`).join("")}</datalist>
+ <div class="row" style="margin:12px 0 0"><button class="btn" id="sOk">حفظ</button><button class="btn alt" data-x="1">إلغاء</button>${tid?'<button class="del" id="sDel">حذف الحصة</button>':""}</div></div>`;
+ const g=id=>m.querySelector("#"+id),close=()=>{m.remove();document.removeEventListener("keydown",kd)};
+ const kd=e=>{if(e.key==="Escape")close()};document.addEventListener("keydown",kd);
+ m.onclick=e=>{if(e.target===m||e.target.closest("[data-x]"))close()};
+ let touched=!!(cur&&cur.s);g("sS").oninput=()=>{touched=true};
+ g("sT").onchange=()=>{if(!touched)g("sS").value=tsub(g("sT").value)};
+ g("sOk").onclick=()=>{const nt=g("sT").value,c=g("sC").value.trim(),r=g("sR").value.trim(),sb=g("sS").value.trim();
+  if(!c&&!r){toast("أدخل القسم أو القاعة");return}
+  if(nt!==tid&&used(cell(nt,k))){toast("هذا الأستاذ لديه حصة في هذا الوقت");return}
+  if(tid&&nt!==tid&&S.slots[tid])delete S.slots[tid][k];
+  (S.slots[nt]||(S.slots[nt]={}))[k]={c,r,s:sb===tsub(nt)?"":sb};
+  save();close();render();toast("تم الحفظ")};
+ if(tid)g("sDel").onclick=()=>{if(S.slots[tid])delete S.slots[tid][k];save();close();render();toast("تم حذف الحصة")};
+ document.body.appendChild(m);g("sC").focus()}
 
 function vTeachers(){
  const rows=S.teachers.map(t=>`<tr><td><input data-te="${t.id}" data-tf="name" value="${esc(t.name)}" aria-label="الاسم"></td><td><input data-te="${t.id}" data-tf="subject" value="${esc(t.subject)}" aria-label="المادة"></td><td>${weekly(t.id)}</td><td><button class="del" data-del="t" data-id="${t.id}">حذف</button></td></tr>`).join("");
@@ -215,7 +251,7 @@ document.getElementById("nav").addEventListener("click",e=>{const b=e.target.clo
 async function xl(){try{const W=XLSX.utils,wb=W.book_new(),add=(n,r)=>{const s=W.aoa_to_sheet(r);s["!cols"]=r[0].map(()=>({wch:18}));W.book_append_sheet(wb,s,n)};
  add("الأساتذة",[["الأستاذ","المادة","ساعات الأسبوع"],...S.teachers.map(t=>[t.name,t.subject,weekly(t.id)])]);
  add("الأقسام",[["القسم","عدد التلاميذ","حصص الأسبوع"],...classNames().map(n=>[n,(clsOf(n)||{}).n||0,clsWeekly(n)])]);
- const tt=[["الأستاذ","اليوم","الحصة","القسم","القاعة"]];S.teachers.forEach(t=>Object.keys(S.slots[t.id]||{}).sort().forEach(k=>{const c=cell(t.id,k),q=k.split("-");if(used(c))tt.push([t.name,DAYS[q[0]],HOURS[q[1]],c.c,c.r])}));add("استعمال الزمن",tt);
+ const tt=[["الأستاذ","المادة","اليوم","الحصة","القسم","القاعة"]];S.teachers.forEach(t=>Object.keys(S.slots[t.id]||{}).sort().forEach(k=>{const c=cell(t.id,k),q=k.split("-");if(used(c))tt.push([t.name,c.s||t.subject,DAYS[q[0]],HOURS[q[1]],c.c,c.r])}));add("استعمال الزمن",tt);
  wb.Workbook={Views:[{RTL:true}]};
  await DL.save({filename:"استعمال-الزمن.xlsx",data:XLSX.write(wb,{bookType:"xlsx",type:"array"})});toast("تم حفظ الملف")}catch(e){if(!e||e.code!=="declined")toast("تعذر التصدير")}}
 app.addEventListener("submit",e=>{e.preventDefault();const f=new FormData(e.target),id=e.target.id,v=k=>(f.get(k)||"").trim();
@@ -223,6 +259,7 @@ app.addEventListener("submit",e=>{e.preventDefault();const f=new FormData(e.targ
  if(id==="fC"){const nm=v("n");if(S.classes.some(c=>c.name===nm)){toast("هذا القسم موجود مسبقًا");return}S.classes.push({id:uid(),name:nm,n:Math.max(0,+f.get("s")||0)})}
  save();render();toast("تم التسجيل")});
 app.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+ if(b.dataset.slot){openSlot(b.dataset.slot,b.dataset.tt);return}
  if(b.dataset.del){if(!ask(b))return;const id=b.dataset.id,k=b.dataset.del,X=x=>x.id!==id;
   if(k==="t"){S.teachers=S.teachers.filter(X);delete S.slots[id]}
   if(k==="c")S.classes=S.classes.filter(X);save();render();return}
